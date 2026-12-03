@@ -15,12 +15,16 @@ const defaultFilters = {
   limit: 12
 };
 
-function StudentList({ isAdmin }) {
+function StudentList({ auth }) {
   const [students, setStudents] = useState([]);
   const [filters, setFilters] = useState(defaultFilters);
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const role = auth?.role;
+
+  const canDelete = role === "superadmin";
+  const canCreateStudent = role === "admin" || role === "superadmin";
 
   const loadStudents = async (nextFilters = filters) => {
     try {
@@ -73,11 +77,13 @@ function StudentList({ isAdmin }) {
       <div className="page-heading">
         <div>
           <p className="eyebrow">Career-ready student records</p>
-          <h2>Find students by name, roll number, role, or company.</h2>
+          <h2>Find students by ID, department, batch, or company.</h2>
         </div>
-        <Link to="/students/new" className="button button-primary">
-          Add student
-        </Link>
+        {canCreateStudent && (
+          <Link to="/students/new" className="button button-primary">
+            Add student
+          </Link>
+        )}
       </div>
 
       <SearchFilters filters={filters} onChange={setFilters} onSubmit={handleSubmit} onReset={handleReset} />
@@ -94,7 +100,7 @@ function StudentList({ isAdmin }) {
 
       <div className="student-grid">
         {students.map((student) => (
-          <StudentCard key={student._id} student={student} canDelete={isAdmin} onDelete={handleDelete} />
+          <StudentCard key={student._id} student={student} auth={auth} canDelete={canDelete} onDelete={handleDelete} />
         ))}
       </div>
 

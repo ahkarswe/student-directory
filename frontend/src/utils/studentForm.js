@@ -6,6 +6,7 @@ export const emptyStudent = {
   jobTitle: "",
   company: "",
   department: "",
+  batch: "",
   location: "",
   status: "Student",
   experienceYears: 0,
@@ -16,12 +17,13 @@ export const emptyStudent = {
 
 export const flattenStudent = (student) => ({
   name: student?.name || "",
-  rollNumber: student?.rollNumber || "",
+  rollNumber: student?.studentId || student?.rollNumber || "",
   phone: student?.phone || "",
   email: student?.email || "",
   jobTitle: student?.work?.jobTitle || "",
   company: student?.work?.company || "",
-  department: student?.work?.department || "",
+  department: student?.department || student?.depardment || student?.work?.department || "",
+  batch: student?.batch || "",
   location: student?.work?.location || "",
   status: student?.work?.status || "Student",
   experienceYears: student?.work?.experienceYears ?? 0,

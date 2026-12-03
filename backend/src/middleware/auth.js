@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
+import { getCurrentUser } from "../services/authService.js";
+import { hasRole, isProfileOwner } from "../services/authorizationUtils.js";
 
-export const requireAuth = (req, res, next) => {
+export const requireAuth = async (req, res, next) => {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
 
@@ -12,27 +14,61 @@ export const requireAuth = (req, res, next) => {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET || "change-this-to-a-long-random-secret");
-    req.user = payload;
+    const currentUser = await getCurrentUser(payload.sub);
+
+    if (!currentUser) {
+      res.status(401);
+      next(new Error("Session is invalid"));
+      return;
+    }
+
+    req.user = currentUser;
     next();
-  } catch (_error) {
+  } catch (error) {
     res.status(401);
     next(new Error("Session is invalid or expired"));
   }
 };
 
-export const requireAdmin = (req, res, next) => {
-  requireAuth(req, res, (error) => {
-    if (error) {
-      next(error);
-      return;
-    }
+export const requireRole = (...roles) => (req, res, next) => {
+  if (!req.user) {
+    res.status(401);
+    next(new Error("Unauthorized"));
+    return;
+  }
 
-    if (req.user.role !== "admin") {
-      res.status(403);
-      next(new Error("Admin role is required"));
-      return;
-    }
+  if (!hasRole(req.user, roles)) {
+    res.status(403);
+    next(new Error("Forbidden"));
+    return;
+  }
 
+  next();
+};
+
+export const requireOwnershipOrAdmin = (req, res, next) => {
+  if (!req.user) {
+    res.status(401);
+    next(new Error("Unauthorized"));
+    return;
+  }
+
+  if (hasRole(req.user, ["admin", "superadmin"])) {
     next();
-  });
+    return;
+  }
+
+  if (!req.resource) {
+    res.status(500);
+    next(new Error("Resource not loaded"));
+    return;
+  }
+
+  if (!isProfileOwner(req.user, req.resource)) {
+    res.status(403);
+    next(new Error("You can only edit your own profile"));
+    return;
+  }
+
+  next();
 };

@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { login } from "../services/api.js";
 
 function Login({ onLogin }) {
-  const [values, setValues] = useState({ username: "", password: "" });
+  const [values, setValues] = useState({ identifier: "", password: "" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -41,8 +42,14 @@ function Login({ onLogin }) {
           <legend>Login</legend>
           <div className="form-grid">
             <label>
-              Username
-              <input name="username" value={values.username} onChange={updateValue} autoComplete="username" required />
+              Email or username
+              <input
+                name="identifier"
+                value={values.identifier}
+                onChange={updateValue}
+                autoComplete="username"
+                required
+              />
             </label>
             <label>
               Password
@@ -62,6 +69,9 @@ function Login({ onLogin }) {
           <button type="submit" className="button button-primary" disabled={saving}>
             {saving ? "Logging in..." : "Login"}
           </button>
+          <Link to="/signup" className="button button-secondary">
+            Create account
+          </Link>
         </div>
       </form>
     </section>

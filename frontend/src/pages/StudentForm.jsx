@@ -87,7 +87,7 @@ function StudentForm({ mode = "create" }) {
               <input name="name" value={values.name} onChange={updateValue} required />
             </label>
             <label>
-              Roll number
+              Student ID
               <input name="rollNumber" value={values.rollNumber} onChange={updateValue} placeholder="1/MBA-000" required />
             </label>
             <label>
@@ -127,6 +127,10 @@ function StudentForm({ mode = "create" }) {
             <label>
               Department
               <input name="department" value={values.department} onChange={updateValue} />
+            </label>
+            <label>
+              Batch
+              <input name="batch" value={values.batch} onChange={updateValue} placeholder="2026" />
             </label>
             <label>
               Work location
