@@ -1,6 +1,6 @@
 # Deploy Student Directory to EKS with Helm
 
-This chart deploys the frontend and backend images built by GitHub Actions, plus an internal Nginx gateway that routes `/api` and `/uploads` to the API. The gateway is a `ClusterIP` by default; use port-forwarding for an initial test, which does not create a public AWS load balancer.
+This chart deploys the frontend and backend images plus an internal Nginx gateway that routes `/api` and `/uploads` to the API. It also creates an internet-facing ALB Ingress that routes HTTP traffic to the gateway.
 
 ## Prerequisites
 
@@ -90,7 +90,7 @@ With port-forward running, open `http://localhost:8080`. The frontend and API sh
 
 - `MONGO_URI` points to an existing database; install or provision MongoDB and migrate data before deploying if the app currently uses local Docker Compose MongoDB.
 - Uploaded images use ephemeral pod storage by default. A backend pod restart can lose them. For durable uploads, install/configure the EBS CSI driver and enable `backend.uploads.persistence` with a suitable StorageClass. Keep one backend replica with the default ReadWriteOnce volume.
-- The chart does not create an Internet-facing load balancer. Public access requires a separate ingress/load-balancer setup and a domain/TLS decision. A public AWS load balancer incurs ongoing charges; do not change the Service to `LoadBalancer` until that is intended.
+- The ALB currently serves plain HTTP on port 80 using its AWS DNS name. Add a domain and ACM certificate before using it for production HTTPS. The internet-facing ALB incurs hourly and LCU charges while it exists.
 
 ## Troubleshooting and cleanup
 
