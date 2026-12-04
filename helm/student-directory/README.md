@@ -9,7 +9,7 @@ This chart deploys the frontend and backend images plus an internal Nginx gatewa
 - Helm 3 is installed.
 - The one-time `student-directory` namespace and `student-directory-runtime` Kubernetes Secret exist.
 - Amazon DocumentDB is available, and the runtime Secret contains its TLS-enabled connection URI plus the application admin credentials and JWT secret.
-- The GitHub Actions workflow has the AWS deploy role configured in Terraform and the EKS API endpoint is enabled.
+- Argo CD is installed in the EKS cluster for ongoing deployment. See [`gitops/README.md`](../../gitops/README.md).
 
 The EKS node role already has ECR read access. The application images are in the same AWS account as the cluster, so the nodes can pull them without cross-account repository policies.
 
@@ -42,7 +42,7 @@ kubectl create secret generic student-directory-runtime \
 
 The file must define `MONGO_URI`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `JWT_SECRET`. For the current DocumentDB cluster, use a `mongodb://` URI with `tls=true`, `tlsCAFile=/etc/ssl/certs/global-bundle.pem`, `replicaSet=rs0`, and `retryWrites=false`. Encode special characters in the DocumentDB password before placing it in the URI. Use a unique strong application password and random JWT secret. Do not share or commit `.env.k8s`.
 
-## 3. Review and install the chart manually
+## 3. Render the chart
 
 From the repository root, render the Kubernetes resources before installation:
 
@@ -51,28 +51,13 @@ helm template student-directory ./helm/student-directory \
   --namespace student-directory
 ```
 
-Install the release:
+This chart is rendered and reconciled by Argo CD in the live cluster. Avoid running `helm upgrade` for the live release after Argo CD adopts it.
 
-```bash
-helm upgrade --install student-directory ./helm/student-directory \
-  --namespace student-directory \
-  --wait --timeout 5m
-```
+## GitHub Actions and Argo CD
 
-The chart pins both images to the GitHub commit SHA currently in `values.yaml`. To deploy another successful CI build, pass that build's full commit SHA:
+GitHub Actions builds and pushes both images to ECR. After both builds succeed, it commits the full image SHA to `values.yaml`. Argo CD watches the chart on `main` and syncs that declared state into the `student-directory` namespace. The former GitHub Actions Helm deployment job has been removed to prevent two deployment controllers from managing the same resources.
 
-```bash
-helm upgrade --install student-directory ./helm/student-directory \
-  --namespace student-directory \
-  --set-string image.tag=FULL_COMMIT_SHA \
-  --wait --timeout 5m
-```
-
-## GitHub Actions deployment
-
-After the namespace and runtime Secret have been created once, set the GitHub repository variable `EKS_DEPLOY_ENABLED` to `true`. Pushes to `main` then build and push both images to ECR. When both builds succeed, the workflow assumes `StudentDirectoryGitHubEKSDeploy`, temporarily adds that GitHub runner's IPv4 `/32` to the existing EKS public API allowlist, deploys the chart with the commit SHA, then removes the temporary CIDR. The Terraform-managed EKS access entry grants Helm administrator permissions only inside the `student-directory` namespace. If the job is cancelled or fails before cleanup, check `publicAccessCidrs` and remove any stale runner `/32`.
-
-The workflow checks for the namespace and Secret and fails with a clear message if either is missing; it does not print Secret values. It does not expose the EKS endpoint to all IP addresses.
+The app's runtime Secret remains in Kubernetes and is not stored in Git. Argo CD's UI is private; access it with `kubectl port-forward` as described in [`gitops/README.md`](../../gitops/README.md).
 
 ## 4. Check rollout and open the app
 
@@ -99,9 +84,8 @@ kubectl describe pods -n student-directory
 kubectl logs -n student-directory deployment/student-directory-backend
 kubectl logs -n student-directory deployment/student-directory-frontend
 kubectl logs -n student-directory deployment/student-directory-gateway
-helm history student-directory -n student-directory
-helm rollback student-directory PREVIOUS_REVISION -n student-directory
-helm uninstall student-directory -n student-directory
+kubectl get applications -n argocd
+kubectl describe application student-directory -n argocd
 ```
 
-If pods show `ImagePullBackOff`, confirm the image tag exists in ECR and that the EKS node role has ECR pull permissions. If the backend restarts, verify the Kubernetes Secret keys and that MongoDB is reachable from the VPC.
+Use the Argo CD Application to review or roll back the live deployment by changing the Git source. Do not use `helm rollback` or `helm uninstall` after Argo CD has adopted the release. If pods show `ImagePullBackOff`, confirm the image tag exists in ECR and that the EKS node role has ECR pull permissions. If the backend restarts, verify the Kubernetes Secret keys and that MongoDB is reachable from the VPC.
