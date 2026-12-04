@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: student-directory
+  namespace: argocd
+spec:
+  project: student-directory
+  source:
+    repoURL: https://github.com/ahkarswe/student-directory.git
+    targetRevision: main
+    path: helm/student-directory
+    helm:
+      releaseName: student-directory
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: student-directory
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
+    syncOptions:
+      - CreateNamespace=false

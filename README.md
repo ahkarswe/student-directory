@@ -16,6 +16,10 @@ A production-ready student directory built with React, Node.js, Express, MongoDB
 - Persist MongoDB data in `mongo-data`.
 - Persist uploaded images in `uploads-data`.
 
+## AWS deployment
+
+The EKS deployment uses the Helm chart in `helm/student-directory` and Argo CD declarations in `gitops/argocd`. GitHub Actions builds and publishes frontend/backend images to ECR, then records the successful commit SHA in the chart values. Argo CD reconciles that chart into the `student-directory` namespace. See [`gitops/README.md`](gitops/README.md) for one-time setup and operations.
+
 ## Folder Structure
 
 ```text
@@ -68,6 +72,11 @@ student-directory/
     index.html
     package.json
     server.js
+  gitops/
+    argocd/
+      application.yaml
+      project.yaml
+      values.yaml
   .env.example
   docker-compose.yml
   README.md

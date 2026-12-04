@@ -1,5 +1,5 @@
 image:
-  tag: "22021af1233eee3fc144752eafb714ae150aea69"
+  tag: "1bd162ef4b2876c8ebe5b2e1faf4770ce249dca9"
   pullPolicy: IfNotPresent
 
 frontend:
@@ -44,3 +44,13 @@ gateway:
     limits:
       cpu: 250m
       memory: 128Mi
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+  host: ""
