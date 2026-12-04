@@ -100,6 +100,15 @@ export const signup = async (payload) => {
 
 export const getCurrentUser = () => request("/auth/me");
 
+export const getHeaderName = () => request("/settings/header-name");
+
+export const updateHeaderName = (headerName) =>
+  request("/settings/header-name", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ headerName })
+  });
+
 export const getUsers = () => request("/auth/users");
 
 export const createUser = (user) =>

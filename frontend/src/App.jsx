@@ -3,10 +3,12 @@ import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import {
   clearStoredAuth,
   getCurrentUser,
+  getHeaderName,
   getStoredAuth,
   persistAuthState
 } from "./services/api.js";
 import AccountSettings from "./pages/AccountSettings.jsx";
+import HeaderSettings from "./pages/HeaderSettings.jsx";
 import InviteCodeManagement from "./pages/InviteCodeManagement.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
@@ -18,6 +20,13 @@ import navIcon from "./public/studentdirectory.png";
 
 function App() {
   const [auth, setAuth] = useState(getStoredAuth);
+  const [headerName, setHeaderName] = useState("Student Directory");
+
+  useEffect(() => {
+    getHeaderName()
+      .then((result) => setHeaderName(result.headerName))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const refreshAuth = async () => {
@@ -51,9 +60,9 @@ function App() {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <NavLink to="/" className="brand" aria-label="Student Directory home">
+        <NavLink to="/" className="brand" aria-label={`${headerName} home`}>
           <img src={navIcon} alt="" className="brand-icon" />
-          <span>Student Directory</span>
+          <span>{headerName}</span>
         </NavLink>
         <nav className="main-nav" aria-label="Primary navigation">
           {auth ? (
@@ -65,6 +74,7 @@ function App() {
               {auth.id && auth.id !== "env-admin" && <NavLink to="/account">Account</NavLink>}
               {isSuperadmin && <NavLink to="/admin/users">Users</NavLink>}
               {isSuperadmin && <NavLink to="/admin/invitation-codes">Invites</NavLink>}
+              {isSuperadmin && <NavLink to="/admin/header">Header</NavLink>}
             </>
           ) : (
             <>
@@ -124,6 +134,14 @@ function App() {
             element={
               <ProtectedRoute auth={auth} allowedRoles={["superadmin"]}>
                 <InviteCodeManagement auth={auth} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/header"
+            element={
+              <ProtectedRoute auth={auth} allowedRoles={["superadmin"]}>
+                <HeaderSettings headerName={headerName} onHeaderNameUpdate={setHeaderName} />
               </ProtectedRoute>
             }
           />
