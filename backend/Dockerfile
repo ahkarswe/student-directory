@@ -10,7 +10,7 @@ COPY package*.json ./
 RUN npm install --omit=dev
 
 COPY --chown=node:node src ./src
-COPY --from=documentdb-ca /global-bundle.pem /etc/ssl/certs/global-bundle.pem
+COPY --from=documentdb-ca --chown=node:node /global-bundle.pem /etc/ssl/certs/global-bundle.pem
 
 ENV NODE_ENV=production
 ENV PORT=5000
