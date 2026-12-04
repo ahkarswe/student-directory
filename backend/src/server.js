@@ -9,6 +9,7 @@ import { connectDB } from "./config/db.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { uploadDir } from "./middleware/upload.js";
 import authRoutes from "./routes/authRoutes.js";
+import applicationSettingRoutes from "./routes/applicationSettingRoutes.js";
 import inviteCodeRoutes from "./routes/inviteCodeRoutes.js";
 import studentRoutes from "./routes/studentRoutes.js";
 
@@ -42,6 +43,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/uploads", express.static(path.resolve(uploadDir)));
 app.use("/auth", authRoutes);
+app.use("/settings", applicationSettingRoutes);
 app.use("/invitation-codes", inviteCodeRoutes);
 app.use("/students", studentRoutes);
 
