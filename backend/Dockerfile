@@ -1,9 +1,6 @@
-FROM node:20-alpine AS documentdb-ca
+FROM scratch AS documentdb-ca
 
-RUN apk add --no-cache ca-certificates curl \
-    && curl --fail --silent --show-error --location \
-      https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
-      --output /global-bundle.pem
+ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /global-bundle.pem
 
 FROM node:20-alpine
 
