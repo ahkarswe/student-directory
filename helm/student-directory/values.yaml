@@ -1,5 +1,5 @@
 image:
-  tag: "7fd618f44b034007cad154f82e043ce85be7240b"
+  tag: "a7b27ed34338d48da93e9cd4022b8fbf66c9fd4d"
   pullPolicy: IfNotPresent
 
 frontend:
