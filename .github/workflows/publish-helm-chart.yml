@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "helm/student-directory/**"
+      - ".github/pages/**"
       - ".github/workflows/publish-helm-chart.yml"
   workflow_dispatch:
 
@@ -41,6 +42,7 @@ jobs:
           if git fetch --no-tags origin gh-pages; then
             git archive FETCH_HEAD | tar -x -C public
           fi
+          cp .github/pages/index.html public/index.html
 
       - name: Package chart and update repository index
         shell: bash
