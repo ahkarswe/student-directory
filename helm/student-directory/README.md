@@ -2,6 +2,17 @@
 
 This chart deploys the frontend and backend images plus an internal Nginx gateway that routes `/api` and `/uploads` to the API. It also creates an internet-facing ALB Ingress that routes HTTP traffic to the gateway.
 
+## Install from the chart repository
+
+```bash
+helm repo add student-directory https://ahkarswe.github.io/student-directory
+helm repo update
+helm upgrade --install student-directory student-directory/student-directory \
+  --namespace student-directory --create-namespace
+```
+
+Before installing, create the `student-directory-runtime` Secret in the namespace with the required database and application credentials. See the setup steps below. Chart releases are published from the `main` branch to GitHub Pages; Artifact Hub can index the same repository URL.
+
 ## Prerequisites
 
 - AWS profile `second-account` points to account `708495056044`.
